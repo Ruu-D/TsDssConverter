@@ -8,8 +8,8 @@ Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (
 
 > **Status:** version **2.0.1** (2026-11-22): the advanced settings can now be changed in the window, in the *Magic
 > parameters* (see below); since 2.0.0 the window and the icons have the "Maestro" look of the machine software, like
-> DssLabelTemplate 2.0.0. In use at the customer since version 1.1.0 (2026-10-24); the real-world tests with the
-> warehouse and the machine are going on. Full history: [CHANGELOG.md](CHANGELOG.md).
+> DssLabelTemplate 2.0.0. In use at the customer since version 1.1.0 (2026-10-24); the real-world conversion
+> tests conclude that the application is fully working. Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## At a glance
 
@@ -22,7 +22,7 @@ Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (
 
 ## What it looks like
 
-The program lives in the Windows tray, next to the clock. Double-click the icon to open the settings window.
+The program lives in the Windows tray, next to the clock. Double-click the icon to open the settings window, or use the right-click menu to quickly run tasks.
 
 <p align="center">
   <img src="media/preview/TrayIcon.png" width="420" alt="The TsDssConverter icon in the Windows tray, next to the clock.">
@@ -70,6 +70,7 @@ output is in [`samples/duivestein/`](samples/duivestein/).
 A wrong job means a wrong board or a wrong program on the machine, so the tool refuses rather than repairs:
 
 - **No guessed materials:** an unknown material, an empty one or two materials on one sheet stop the job, with the name.
+  It is the responsibility of the customer to maintain the `materials.csv` file if they want to use new material names.
 - **No overwritten jobs:** if the batch already exists in the warehouse folder, nothing is written.
 - **No mixed-up CNC programs:** each project's programs stay in a folder of their own.
 - **Never half a job:** label files first, batch XML last, each file renamed into place only when complete.
@@ -93,8 +94,7 @@ A wrong job means a wrong board or a wrong program on the machine, so the tool r
 The folders, language and zero point are set in the window. A few advanced settings are stored in
 `C:\TsDssConverter\settings.json`. Since 2.0.1 the **cog** at the top right of the window opens them in a small popup, the
 *Magic parameters* (the window behind it is dimmed), so nobody has to edit the file; the popup changes only
-these values in the file. Up to 2.0.0 they could only be edited in the file itself (Shift+click on the ROGIERS logo). A
-change is used at once, without a restart.
+these values in the file. A change is used at once, without a restart.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -111,7 +111,6 @@ The TopSolid column names and the extra label columns are set with the *Config* 
 
 | From | Question | Status |
 |---|---|---|
-| Physical test sheet | Compare our label with the one Duivestein's own software (*PrintServer*) prints automatically: some printed elements come out differently (arrows, the rotation of the edge-banding information, underlining and other font styles). Also which point of the label the position refers to, the rotation direction, and how square and non-square labels are turned. | **Open** |
 | TopSolid | Deliver the agreed folder per project for the CNC programs (`<export>\<project>\<sheet>.xcs`, agreed 2026-11-04) | **Resolved** (2026-11-22): TopSolid delivers it |
 | Duivestein | What happens when a batch is sent twice, and an import test of the label CSVs | **Resolved** (2026-11-22): a batch that is already present is ignored by Duivestein; the label import works perfectly |
 
