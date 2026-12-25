@@ -23,16 +23,11 @@ public class Converter
     /// <param name="infoColumns">The header names in the LI file (columns-li.txt). Null = the built-in names.</param>
     /// <param name="positionColumns">The header names in the LP file (columns-lp.txt). Null = the built-in names.</param>
     /// <param name="labelColumns">The names of the ten DESC columns in the label CSV (columns-label.txt). Null = DESC1 .. DESC10.</param>
-    /// <param name="exportFinishedAt">
-    /// When TopSolid finished the export (time of the TR file, UTC). A CNC program that is clearly newer was overwritten by
-    /// a later export and is refused. Null = unknown (the CLI, or no trigger file): that check is skipped.
-    /// </param>
     public ConversionResult Convert(
         string infoPath, string positionPath, string materialsPath,
         string batchFolder, string labelFolder,
         ConverterSettings settings, DateTime planDate,
-        ColumnMap? infoColumns = null, ColumnMap? positionColumns = null, LabelColumnNames? labelColumns = null,
-        DateTime? exportFinishedAt = null)
+        ColumnMap? infoColumns = null, ColumnMap? positionColumns = null, LabelColumnNames? labelColumns = null)
     {
         string batchName = GetBatchName(infoPath);
 
@@ -82,8 +77,8 @@ public class Converter
 
         // Order: everything is checked first (nothing is changed), then the CNC programs are moved into the folder of
         // this project (the XML points there), then the label CSVs and the XML LAST.
-        OutputWriter.CheckTargets(batchFolder, labelFolder, xmlFile.Path, batchName);
-        result.Warnings.AddRange(CncMover.MoveToProjectFolder(batch, settings, exportFinishedAt));
+        OutputWriter.CheckTargets(batchFolder, labelFolder, xmlFile.Path, batchName, result.LabelPaths);
+        result.Warnings.AddRange(CncMover.MoveToProjectFolder(batch, settings));
         OutputWriter.Write(batchFolder, labelFolder, labelFiles, xmlFile, batchName);
         return result;
     }

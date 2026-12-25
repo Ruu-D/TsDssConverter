@@ -405,7 +405,7 @@ public class SampleConversionTests
 
         var error = Assert.Throws<ConversionException>(() => ConvertSample(folder.Path));
 
-        Assert.Contains("Batch bestaat al", error.Message);
+        Assert.Contains("Batch al aanwezig", error.Message);
         Assert.True(xmlBefore.SequenceEqual(File.ReadAllBytes(folder.File("DAAN_ROGIERS-P2026.09.xml"))));
     }
 

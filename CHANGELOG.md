@@ -3,6 +3,37 @@
 The history of TsDssConverter, newest first. `CLAUDE.md` describes the current state; this file says how it got there.
 The version number is `<Version>` in `src/TsDssConverter.Tray/TsDssConverter.Tray.csproj`.
 
+## 2.1.1 — 2026-12-25 — safety fixes from the code review (release)
+
+- Delivery file: `dist\v2.1.1\TsDssConverter.exe`, 54,599,537 bytes, file version 2.1.1.0, SHA-256
+  `e623aeadb0636f58311fc40a000cf64e1d3400531ed5e830106ec9a3e3c203a8`. Built by `publish.cmd` after all 504 tests passed.
+  The published exe was checked on scratch folders: the sample with its programs in `export\DAAN_ROGIERS-P2026.09\` was
+  converted (the 3 label CSVs byte-identical to the golden files) and a loose `Melamine_18#01.xcs` directly in the export
+  folder was left untouched; after the XML was moved to `batch\ARCHIVE` (as DSSClient does) the same project sent again
+  went to `_Fout` with "Batch al aanwezig - controleer DSSClient of hernoem deze export: DAAN_ROGIERS-P2026.09_001.csv",
+  the label CSVs and the CNC programs of the first job unchanged.
+- From the code review of 2.1.0, on Daan's request:
+  - **CNC programs only from `{export}\{project}\`.** The old place (directly in the export folder) is no longer looked
+    at, and the "newer than the TR file" check that guarded it is gone (`CncMover.NewerThanTriggerTolerance`,
+    `CncPathBuilder.BuildOldSourcePath`, `Messages.CncOverwrittenByLaterExport`, the `exportFinishedAt` parameter of
+    `Converter.Convert`). Why: sheet names repeat between projects, so a program left there by an older job would have been
+    moved into a new job without a word. TopSolid uses the project folder since 2026-11 (§15 point 1).
+  - **A job whose label CSVs already exist is refused**, like one whose batch XML exists. Why (Daan): DSSClient moves a
+    read batch XML to `…\BATCH\ARCHIVE`, so the XML check alone let a second export with the same project name overwrite
+    the label CSVs (and move new CNC programs over the old ones) of a job the warehouse may still run. The label CSVs are
+    never moved by DSSClient. `OutputWriter.CheckTargets` now checks both; nothing is moved or written.
+  - When writing fails halfway, the label CSVs this attempt already put in place are removed too (not only the `.tmp`
+    files), so a new attempt is not refused as "already present".
+  - **Safety net for unexpected errors** (`Program.CatchUnexpectedErrors`): an error on the window's thread is logged and
+    the program goes on (before: .NET's crash dialog); one on another thread is logged before the program ends. The log
+    writer's lock is now shared by every `LogWriter`, so two of them never write the same file at once.
+  - Texts (Daan): "Batch bestaat al" → **"Batch al aanwezig - controleer DSSClient of hernoem deze export: {file}"** (French,
+    English likewise, `Messages.BatchAlreadyPresent`); "file in use" now ends in **"… staat het bestand open in Excel?"**.
+- Not done, by Daan's choice: the second-Windows-user mutex, keeping pending moves over a restart, cleaning logs while
+  running, cleaning `_Verwerkt` / `CNC\` (the end user's job). A bigger watcher buffer is not possible (64 KB is the maximum).
+- 504 tests (the tests of the old CNC place and the TR check removed; new ones for a loose program that is never used,
+  a label CSV that is already there, and the clean-up after a half-way failure).
+
 ## 2.1.0 — 2026-12-25 — no spaces in paths (release)
 
 - Delivery file: `dist\v2.1.0\TsDssConverter.exe`, 54,599,252 bytes, file version 2.1.0.0, SHA-256

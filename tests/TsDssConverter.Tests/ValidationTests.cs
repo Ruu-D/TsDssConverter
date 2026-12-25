@@ -15,8 +15,8 @@ public class ValidationTests
     }
 
     /// <summary>
-    /// Makes an export folder that contains a (fake) CNC program for every sheet of the sample.
-    /// The file names are taken from the batch XML, so this does not repeat the naming rule.
+    /// Makes an export folder that contains a (fake) CNC program for every sheet of the sample, where TopSolid writes them:
+    /// {export}\{project}\. The file names are taken from the batch XML, so this does not repeat the naming rule.
     /// </summary>
     private static string CreateExportFolderWithAllCncFiles(TempFolder folder)
     {
@@ -25,17 +25,20 @@ public class ValidationTests
         ConvertSample(probeFolder, TestPaths.SafeSettings());
 
         string exportFolder = folder.File("export");
-        Directory.CreateDirectory(exportFolder);
+        Directory.CreateDirectory(SampleProgramFolder(exportFolder));
 
         var cncPaths = XDocument.Load(System.IO.Path.Combine(probeFolder, "DAAN_ROGIERS-P2026.09.xml"))
             .Descendants("CNCFilename").Select(e => e.Value);
         foreach (string cncPath in cncPaths)
         {
-            File.WriteAllText(System.IO.Path.Combine(exportFolder, System.IO.Path.GetFileName(cncPath)), "fake cnc program");
+            File.WriteAllText(System.IO.Path.Combine(SampleProgramFolder(exportFolder), System.IO.Path.GetFileName(cncPath)), "fake cnc program");
         }
 
         return exportFolder;
     }
+
+    /// <summary>Where TopSolid writes the programs of the sample: {export}\{project}\.</summary>
+    private static string SampleProgramFolder(string exportFolder) => System.IO.Path.Combine(exportFolder, "DAAN_ROGIERS-P2026.09");
 
     private static string NewOutFolder(TempFolder folder)
     {
@@ -62,8 +65,8 @@ public class ValidationTests
     {
         using var folder = new TempFolder();
         string exportFolder = CreateExportFolderWithAllCncFiles(folder);
-        File.Delete(System.IO.Path.Combine(exportFolder, "Melamine_18#02.xcs"));
-        File.Delete(System.IO.Path.Combine(exportFolder, "Melamine_08#01.xcs"));
+        File.Delete(System.IO.Path.Combine(SampleProgramFolder(exportFolder), "Melamine_18#02.xcs"));
+        File.Delete(System.IO.Path.Combine(SampleProgramFolder(exportFolder), "Melamine_08#01.xcs"));
         string outFolder = NewOutFolder(folder);
 
         var result = ConvertSample(outFolder, new ConverterSettings { TopSolidExportPath = exportFolder });
@@ -197,8 +200,8 @@ public class ValidationTests
     {
         using var folder = new TempFolder();
         string exportFolder = folder.File("Top Solid");
-        Directory.CreateDirectory(exportFolder);
-        string program = System.IO.Path.Combine(exportFolder, "Melamine_18#01.xcs"); // the old place, directly in the export folder
+        Directory.CreateDirectory(SampleProgramFolder(exportFolder));
+        string program = System.IO.Path.Combine(SampleProgramFolder(exportFolder), "Melamine_18#01.xcs"); // where TopSolid writes it
         File.WriteAllText(program, "fake cnc program");
         string outFolder = NewOutFolder(folder);
 

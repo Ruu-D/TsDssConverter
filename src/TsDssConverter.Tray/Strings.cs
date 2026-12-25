@@ -277,6 +277,17 @@ internal static class Strings
     /// <summary>Above the path of settings.json at the bottom left of the popup.</summary>
     public static string SavedIn => T("Wordt bewaard in", "Enregistré dans", "Saved in");
 
+    // ---- The safety net for unexpected errors (2.1.1, Program.CatchUnexpectedErrors) ----
+    public static string LogUnexpectedError(string details) => T(
+        $"Onverwachte fout (het programma werkt verder): {details}",
+        $"Erreur inattendue (le programme continue) : {details}",
+        $"Unexpected error (the program goes on): {details}");
+
+    public static string LogUnexpectedErrorProgramStops(string details) => T(
+        $"Onverwachte fout, het programma stopt: {details}",
+        $"Erreur inattendue, le programme s'arrête : {details}",
+        $"Unexpected error, the program stops: {details}");
+
     public static string LogMagicParametersSaved => T(
         "Magic parameters opgeslagen.", "Magic parameters enregistrés.", "Magic parameters saved.");
 

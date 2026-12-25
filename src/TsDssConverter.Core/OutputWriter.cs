@@ -18,8 +18,13 @@ public static class OutputWriter
     /// <summary>
     /// The checks before anything is written: both folders reachable and the batch not there yet. The converter runs
     /// this BEFORE it moves the CNC programs, so a refused job leaves the export folder untouched.
+    ///
+    /// "Not there yet" means: no batch XML in the batch folder AND none of its label CSVs in the label folder (2.1.1, Daan).
+    /// DSSClient moves the XML to its archive as soon as it has read it, but the label CSVs stay where they are; without
+    /// this second check, a later export with the same project name would overwrite the label files (and the CNC programs)
+    /// of a job that may still be waiting in the warehouse.
     /// </summary>
-    public static void CheckTargets(string batchFolder, string labelFolder, string xmlPath, string batchName)
+    public static void CheckTargets(string batchFolder, string labelFolder, string xmlPath, string batchName, IEnumerable<string> labelPaths)
     {
         if (!Directory.Exists(batchFolder))
         {
@@ -33,17 +38,24 @@ public static class OutputWriter
 
         if (File.Exists(xmlPath))
         {
-            throw new ConversionException(Messages.BatchAlreadyExists(batchName));
+            throw new ConversionException(Messages.BatchAlreadyPresent(Path.GetFileName(xmlPath)));
+        }
+
+        string? labelFile = labelPaths.FirstOrDefault(File.Exists);
+        if (labelFile != null)
+        {
+            throw new ConversionException(Messages.BatchAlreadyPresent(Path.GetFileName(labelFile)));
         }
     }
 
     public static void Write(string batchFolder, string labelFolder, List<PendingFile> labelFiles, PendingFile xmlFile, string batchName)
     {
-        CheckTargets(batchFolder, labelFolder, xmlFile.Path, batchName);
+        CheckTargets(batchFolder, labelFolder, xmlFile.Path, batchName, labelFiles.Select(file => file.Path));
 
         // Order matters: the XML is the last one.
         var allFiles = new List<PendingFile>(labelFiles) { xmlFile };
         var tempPaths = new List<string>();
+        var placedPaths = new List<string>(); // final files put in place by THIS call (they did not exist: checked above)
 
         try
         {
@@ -59,19 +71,22 @@ public static class OutputWriter
             foreach (var file in allFiles)
             {
                 File.Move(file.Path + ".tmp", file.Path, overwrite: true);
+                placedPaths.Add(file.Path);
             }
         }
         catch
         {
-            // Remove leftover .tmp files (best effort), then report the original problem.
-            foreach (string tempPath in tempPaths)
+            // Remove leftover .tmp files AND the label CSVs already put in place (best effort), then report the original
+            // problem. Without the CSVs a new attempt is not refused as "already present", and no half job stays behind.
+            foreach (string path in tempPaths.Concat(placedPaths))
             {
                 try
                 {
-                    File.Delete(tempPath);
+                    File.Delete(path);
                 }
-                catch (IOException)
+                catch (Exception deleteError) when (deleteError is IOException || deleteError is UnauthorizedAccessException)
                 {
+                    // Best effort: the original problem (below) is the one to report.
                 }
             }
 

@@ -7,8 +7,7 @@ namespace TsDssConverter.Core;
 /// the name is not in the XLSX files, so it is built from the sheet name. Since 1.1.2 (agreed with TopSolid 2026-11-04)
 /// TopSolid writes the programs of a project in a folder named after the project, inside the export folder:
 /// {ExportPath}\{project}\{sheet name}{ext}, e.g. Z:\TopSolid\Export\P2026-Cuisine-ROGIERS\MELA_BLANC_18#01.xcs.
-/// Older exports wrote them directly in the export folder ({ExportPath}\{sheet name}{ext}); that place is still looked at
-/// (<see cref="CncMover"/>), so both kinds of export work.
+/// (Older exports wrote them directly in the export folder; since 2.1.1 that place is no longer used, see CncMover.)
 ///
 /// After the conversion the programs of a job are MOVED to their own folder: {ExportPath}\CNC\{project}\{sheet name}{ext}
 /// and the batch XML points there. The export folder itself then only holds what is not converted yet.
@@ -49,12 +48,6 @@ public static class CncPathBuilder
     public static string BuildSourcePath(ConverterSettings settings, string project, string sheetName)
     {
         return Combine(BuildSourceFolder(settings, project), sheetName, settings);
-    }
-
-    /// <summary>Where older exports wrote the program: directly in the export folder. Still looked at when the first place is empty.</summary>
-    public static string BuildOldSourcePath(ConverterSettings settings, string sheetName)
-    {
-        return Combine(settings.TopSolidExportPath, sheetName, settings);
     }
 
     private static string ProjectFolder(string exportFolder, string project)

@@ -282,7 +282,7 @@ public class WatcherTests
     {
         using var world = new ExportFixture();
         world.AddProject();
-        string cnc = Path.Combine(world.Export, "Melamine_18#01.xcs");
+        string cnc = Path.Combine(Directory.CreateDirectory(Path.Combine(world.Export, "DAAN_ROGIERS-P2026.09")).FullName, "Melamine_18#01.xcs");
         File.WriteAllText(cnc, "cnc");
 
         ProcessOutcome outcome = new ProjectProcessor(world.MaterialsFile).Process(world.Files(), world.Settings, world.Clock.Now);
@@ -326,22 +326,24 @@ public class WatcherTests
     }
 
     [Fact]
-    public void Processor_ACncProgramOverwrittenByALaterExport_SendsTheJobToFout_AndLeavesThePrograms()
+    public void Processor_TheSameProjectAgain_AfterDssClientArchivedItsXml_GoesToFout_AndOverwritesNothing()
     {
+        // DSSClient moves the batch XML to its archive once it has read it; the label CSVs stay (Daan, 2026-12-25).
         using var world = new ExportFixture();
         world.AddProject();
-        string cnc = Path.Combine(world.Export, "Melamine_18#01.xcs");
-        File.WriteAllText(cnc, "written by another job, hours after this job's TR file");
-        File.SetLastWriteTimeUtc(cnc, File.GetLastWriteTimeUtc(world.TriggerPath()).AddHours(2));
+        Assert.True(new ProjectProcessor(world.MaterialsFile).Process(world.Files(), world.Settings, world.Clock.Now).Success);
+        File.Delete(Path.Combine(world.Batch, "DAAN_ROGIERS-P2026.09.xml")); // "archived" by DSSClient
+        byte[] firstLabels = File.ReadAllBytes(Path.Combine(world.Label, "DAAN_ROGIERS-P2026.09_001.csv"));
 
+        world.Clock.Advance(TimeSpan.FromMinutes(5));
+        world.AddProject(); // the same project name exported again
         ProcessOutcome outcome = new ProjectProcessor(world.MaterialsFile).Process(world.Files(), world.Settings, world.Clock.Now);
 
         Assert.False(outcome.Success);
-        Assert.False(outcome.IsTemporary);                                   // the files are the problem: they go to _Fout
-        Assert.Contains("overschreven", outcome.Message);
-        Assert.Contains("Melamine_18#01.xcs", outcome.Message);
+        Assert.False(outcome.IsTemporary);                                   // the files go to _Fout
+        Assert.Contains("Batch al aanwezig", outcome.Message);
         Assert.True(File.Exists(Path.Combine(world.StampFolder("_Fout"), "fout.txt")));
-        Assert.True(File.Exists(cnc));                                       // not touched
+        Assert.Equal(firstLabels, File.ReadAllBytes(Path.Combine(world.Label, "DAAN_ROGIERS-P2026.09_001.csv")));
         Assert.False(File.Exists(Path.Combine(world.Batch, "DAAN_ROGIERS-P2026.09.xml")));
     }
 
@@ -446,7 +448,7 @@ public class WatcherTests
 
         Assert.False(outcome.Success);
         Assert.False(outcome.IsTemporary);
-        Assert.Contains("Batch bestaat al", outcome.Message);
+        Assert.Contains("Batch al aanwezig", outcome.Message);
         Assert.Equal("the warehouse is running this job", File.ReadAllText(existing));
         Assert.True(File.Exists(Path.Combine(world.StampFolder("_Fout"), "fout.txt")));
     }

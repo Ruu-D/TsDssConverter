@@ -14,7 +14,9 @@ public class LogWriter
     private readonly string _folder;
     private readonly Func<DateTime> _now;
     private readonly int _keepDays;
-    private readonly object _lock = new(); // the tray thread and the conversion thread both write
+    // The tray thread and the conversion thread both write, and so may a second LogWriter on the same folder (the safety
+    // net of Program): one lock for all of them, so two lines never try to open the file at the same moment.
+    private static readonly object _lock = new();
 
     /// <param name="now">Only for tests: gives the "current" time.</param>
     public LogWriter(string folder, int keepDays = 30, Func<DateTime>? now = null)

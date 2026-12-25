@@ -5,24 +5,15 @@ namespace TsDssConverter.Core;
 /// {export}\CNC\{project}\ (see <see cref="CncPathBuilder"/> for why). Nothing is ever deleted or copied twice:
 /// a program that is already in the project folder (an earlier attempt that stopped halfway) is simply left there.
 ///
-/// TopSolid writes the programs in {export}\{project}\ (since 1.1.2); older exports wrote them directly in {export}\.
-/// The first place wins; the second is only looked at when the program is not in the first.
+/// TopSolid writes the programs in {export}\{project}\ (since 1.1.2), and ONLY that place is used. Until 2.1.0 a program
+/// that was not there was also taken from directly in the export folder (where older exports wrote it), but a program with
+/// the same sheet name left there by an older job would then have been used for this job without a word: since 2.1.1
+/// (Daan) a program directly in the export folder is never touched.
 /// </summary>
 public static class CncMover
 {
-    /// <summary>
-    /// TR is written after the CNC programs, so a program that is clearly NEWER than TR was overwritten by a later export
-    /// of another job. A few seconds of difference are normal (clock of the file system), more is not.
-    /// Only checked for programs directly in the export folder: in the folder of the project no other job writes.
-    /// </summary>
-    public static readonly TimeSpan NewerThanTriggerTolerance = TimeSpan.FromSeconds(5);
-
-    /// <param name="exportFinishedAt">
-    /// When TopSolid finished this export (the time of the TR file, UTC). Null = unknown, then that check is skipped.
-    /// </param>
     /// <returns>Warnings: programs that are not there (yet), or one warning when the export folder is not reachable.</returns>
-    /// <exception cref="ConversionException">A program was overwritten by a later export. Nothing has been moved then.</exception>
-    public static List<string> MoveToProjectFolder(Batch batch, ConverterSettings settings, DateTime? exportFinishedAt)
+    public static List<string> MoveToProjectFolder(Batch batch, ConverterSettings settings)
     {
         var warnings = new List<string>();
 
@@ -34,44 +25,25 @@ public static class CncMover
         }
 
         var toMove = new List<(string Source, string Target)>();
-        var problems = new List<string>();
 
-        // Step 1: look at everything and change nothing, so an error leaves the export folder as it was.
+        // Step 1: look at everything first, then move.
         foreach (var plan in batch.Plans)
         {
             foreach (var sheet in plan.Sheets)
             {
                 string source = CncPathBuilder.BuildSourcePath(settings, batch.Name, sheet.Name);
-                string oldSource = CncPathBuilder.BuildOldSourcePath(settings, sheet.Name);
                 string target = CncPathBuilder.BuildLocalPath(settings, batch.Name, sheet.Name);
 
                 if (File.Exists(source))
                 {
                     toMove.Add((source, target));
                 }
-                else if (File.Exists(oldSource))
-                {
-                    if (exportFinishedAt != null && File.GetLastWriteTimeUtc(oldSource) > exportFinishedAt.Value + NewerThanTriggerTolerance)
-                    {
-                        problems.Add(Messages.CncOverwrittenByLaterExport(oldSource));
-                    }
-                    else
-                    {
-                        toMove.Add((oldSource, target));
-                    }
-                }
                 else if (!File.Exists(target))
                 {
-                    // Name the place where TopSolid writes it now (the folder of the project).
                     warnings.Add(Messages.CncFileNotFound(source));
                 }
-                // else: already in the folder of the project (an earlier attempt), nothing to do.
+                // else: already in CNC\{project}\ (an earlier attempt that stopped halfway), nothing to do.
             }
-        }
-
-        if (problems.Count > 0)
-        {
-            throw new ConversionException(problems);
         }
 
         // Step 2: move. A failure here (IOException) is a temporary problem; a second attempt moves what is left.

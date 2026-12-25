@@ -20,10 +20,11 @@ public static class Messages
         $"Dossier inaccessible : {path}",
         $"Folder not reachable: {path}");
 
-    public static string BatchAlreadyExists(string batchName) => T(
-        $"Batch bestaat al in Duivestein-map: {batchName}.xml",
-        $"Le lot existe déjà dans le dossier Duivestein : {batchName}.xml",
-        $"Batch already exists in the Duivestein folder: {batchName}.xml");
+    /// <summary>The batch XML or one of its label CSVs is already in the Duivestein folders (2.1.1: texts by Daan).</summary>
+    public static string BatchAlreadyPresent(string fileName) => T(
+        $"Batch al aanwezig - controleer DSSClient of hernoem deze export: {fileName}",
+        $"Lot déjà présent - vérifiez DSSClient ou renommez cet export : {fileName}",
+        $"Batch already present - check DSSClient or rename this export: {fileName}");
 
     public static string BadInfoFileName(string fileName) => T(
         $"Bestandsnaam moet eindigen op '-LI.xlsx' (label-info): {fileName}",
@@ -324,12 +325,6 @@ public static class Messages
         $"Programme CNC introuvable (TopSolid est peut-être encore en train de l'écrire) : {path}",
         $"CNC program not found (TopSolid may still be writing it): {path}");
 
-    // Not a warning but an error: the program on disk belongs to another job, so it must not be used.
-    public static string CncOverwrittenByLaterExport(string path) => T(
-        $"CNC-programma is overschreven door een latere export (nieuwer dan het TR-bestand): {path}. Exporteer deze job opnieuw uit TopSolid.",
-        $"Le programme CNC a été écrasé par un export plus récent (plus récent que le fichier TR) : {path}. Exportez ce job à nouveau depuis TopSolid.",
-        $"CNC program was overwritten by a later export (newer than the TR file): {path}. Export this job again from TopSolid.");
-
     // ---- The setting DoNotAllowSpaces (2.1.0): an error, the job goes to the error folder ----
     public static string PathContainsSpace(string path) => T(
         $"Pad bevat een spatie: '{path}'",
@@ -404,9 +399,9 @@ public static class Messages
         $"{kind} file is missing");
 
     public static string FileInUse(string fileName) => T(
-        $"{fileName} is in gebruik door een ander programma",
-        $"{fileName} est utilisé par un autre programme",
-        $"{fileName} is in use by another program");
+        $"{fileName} is in gebruik - staat het bestand open in Excel?",
+        $"{fileName} est utilisé - le fichier est-il ouvert dans Excel ?",
+        $"{fileName} is in use - is the file open in Excel?");
 
     public static string GaveUpWaiting(int minutes, string reasons) => T(
         $"Na {minutes} minuten wachten zijn de exportbestanden nog niet compleet: {reasons}.",

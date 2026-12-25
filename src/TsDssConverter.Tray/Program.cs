@@ -58,6 +58,7 @@ internal static class Program
             return 0;
         }
 
+        CatchUnexpectedErrors(new LogWriter(dataFolder.LogFolder));
         ApplicationConfiguration.Initialize();
 
         try
@@ -73,6 +74,21 @@ internal static class Program
         using var app = new TrayApp(dataFolder, options);
         Application.Run(app);
         return 0;
+    }
+
+    /// <summary>
+    /// The safety net (2.1.1): an error nobody expected must not stop the program without a trace. Without this, an error in
+    /// the window or the tray menu shows the .NET crash dialog, and "Quit" there stops all conversions; the log said nothing.
+    ///  - On the window's thread (menu, window, timers): the error is written to the log and the program simply goes on.
+    ///  - On another thread: .NET always ends the program then; at least the log says why. (The conversion thread catches
+    ///    everything itself, see ExportWatcher.Run, so this should never happen.)
+    /// Must be set up before the first window is made.
+    /// </summary>
+    private static void CatchUnexpectedErrors(LogWriter log)
+    {
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (sender, e) => log.Error(Strings.LogUnexpectedError(e.Exception.ToString()));
+        AppDomain.CurrentDomain.UnhandledException += (sender, e) => log.Error(Strings.LogUnexpectedErrorProgramStops(e.ExceptionObject.ToString() ?? ""));
     }
 
     /// <summary>A mutex name cannot contain a backslash, so the folder path becomes a short hash.</summary>

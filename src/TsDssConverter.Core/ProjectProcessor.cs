@@ -89,7 +89,7 @@ public class ProjectProcessor
             ConversionResult result = new Converter().Convert(
                 files.InfoPath, files.PositionPath, _materialsFile,
                 settings.BatchFolder, settings.LabelFolder, settings.ToConverterSettings(), now.Date,
-                infoColumns, positionColumns, labelColumns, GetExportFinishedAt(files));
+                infoColumns, positionColumns, labelColumns);
 
             outcome.Success = true;
             outcome.Message = Messages.ConversionDone(result.LabelPaths.Count, result.PartCount, result.Warnings.Count);
@@ -120,12 +120,6 @@ public class ProjectProcessor
         // The batch is written. Now put the input files away, so they are not converted a second time.
         TryMove(files, settings.TopSolidExportPath, DoneFolderName, now, outcome);
         return outcome;
-    }
-
-    /// <summary>TopSolid writes the TR file last, so its time is the end of the export. Null when there is no TR file.</summary>
-    private static DateTime? GetExportFinishedAt(ProjectFiles files)
-    {
-        return files.TriggerPath != null && File.Exists(files.TriggerPath) ? File.GetLastWriteTimeUtc(files.TriggerPath) : null;
     }
 
     /// <summary>

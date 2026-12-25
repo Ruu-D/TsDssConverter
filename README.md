@@ -6,7 +6,9 @@ TsDssConverter is a small Windows tray application. It watches the folder where 
 every finished job, without any manual work, into a batch job for the Duivestein automatic warehouse.
 Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (view, edit and reprint the labels).
 
-> **Status:** version **2.1.0** (2026-12-25): a new *Magic parameter* can refuse jobs whose paths contain a space; since
+> **Status:** version **2.1.1** (2026-12-25): safety fixes (a job already sent to the warehouse is never overwritten, CNC
+> programs are only taken from the project's own folder, unexpected errors are logged); since 2.1.0 a *Magic parameter* can
+> refuse jobs whose paths contain a space; since
 > 2.0.1 the advanced settings can be changed in the window, in the *Magic parameters* (see below); since 2.0.0 the window and the icons have the "Maestro" look of the machine software, like
 > DssLabelTemplate 2.0.0. In use at the customer since version 1.1.0 (2026-10-24); the real-world conversion
 > tests conclude that the application is fully working. Full history: [CHANGELOG.md](CHANGELOG.md).
@@ -71,7 +73,8 @@ A wrong job means a wrong board or a wrong program on the machine, so the tool r
 
 - **No guessed materials:** an unknown material, an empty one or two materials on one sheet stop the job, with the name.
   It is the responsibility of the customer to maintain the `materials.csv` file if they want to use new material names.
-- **No overwritten jobs:** if the batch already exists in the warehouse folder, nothing is written.
+- **No overwritten jobs:** if the batch or one of its label files already exists in the warehouse folders, nothing is
+  written (the warehouse archives the batch file, the label files stay).
 - **No mixed-up CNC programs:** each project's programs stay in a folder of their own.
 - **Never half a job:** label files first, batch XML last, each file renamed into place only when complete.
 - **Every problem at once,** in plain language, naming the part or column. Small issues are warnings only.
