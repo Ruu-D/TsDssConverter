@@ -28,11 +28,15 @@ Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (
 The program lives in the Windows tray, next to the clock. Double-click the icon to open the settings window, or use the right-click menu to quickly run tasks.
 
 <p align="center">
-  <img src="media/preview/TrayIcon.png" width="420" alt="The TsDssConverter icon in the Windows tray, next to the clock.">
+  <img src="media/preview/TrayIcon.png" height="168" alt="The blue TsDssConverter icon in the Windows taskbar, next to the clock.">
+  &nbsp;&nbsp;
+  <img src="media/preview/TrayMenu.png" height="168" alt="The right-click menu of the icon: Settings…, Scan now, Pause, Open log folder, Open materials table and Exit.">
 </p>
 
+The settings window, as it looks on a widescreen monitor:
+
 <p align="center">
-  <img src="media/preview/MainUI-preview.png" width="720" alt="The TsDssConverter settings window in English, in the Maestro look: the TopSolid export folder and the two Duivestein folders side by side, the Status tile with its countdown to the next scan, the Last conversion tile, the label zero point with its small schematic, the list of the last conversions with one successful and one failed job, and the blue bar with Scan now, Retry failed, Pause, Open log, Material list, Cancel and Save.">
+  <img src="media/preview/MainUI-preview.png" width="900" alt="The TsDssConverter settings window in English, in the Maestro look: the TopSolid export folder and the two Duivestein folders side by side, the Status tile (Active, with its countdown to the next scan), the Last conversion tile, the label zero point with its small schematic, the list of the last conversions with two successful jobs and one that failed on an unknown material, and the blue bar with Scan now, Retry failed, Pause, Open log, Material list, Cancel and Save.">
 </p>
 
 ## Why this tool exists
@@ -100,6 +104,10 @@ The folders, language and zero point are set in the window. A few advanced setti
 `C:\TsDssConverter\settings.json`. Since 2.0.1 the **cog** at the top right of the window opens them in a small popup, the
 *Magic parameters* (the window behind it is dimmed), so nobody has to edit the file; the popup changes only
 these values in the file. A change is used at once, without a restart.
+
+<p align="center">
+  <img src="media/preview/MagicParameters-preview.png" width="900" alt="The Magic parameters popup over the dimmed settings window: scan interval, wait for the trigger file, no spaces in paths, extension of the CNC programs, start of the CNC path in the batch XML and character encoding of the label CSV, each with its settings.json name and a short explanation, and Cancel and Save at the bottom.">
+</p>
 
 | Setting | Default | Meaning |
 |---|---|---|
