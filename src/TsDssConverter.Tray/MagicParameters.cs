@@ -18,7 +18,7 @@ namespace TsDssConverter.Tray;
 //   DimOverlay            covers the whole window, paints the dimmed picture of it and the popup's shadow
 //   MagicParametersPopup  the dark-grey card with rounded corners: title, the white panel with one row per setting, the
 //                         note where it is saved, Cancel and Save
-//   RoundedWhitePanel     the white panel with rounded corners inside the card
+//   WhiteRowsPanel        the white panel inside the card (square corners since 2.1.2)
 // Being part of the window, it moves, resizes and scales with it, and the corners can be drawn smoothly over the dimmed
 // picture (a separate window can only have jagged or Windows' own small round corners).
 // Why a PICTURE of the window and not the window itself under a see-through control: WinForms cannot make a control
@@ -242,7 +242,7 @@ internal class MagicParametersPopup : Control
     private bool _arranging;
 
     internal readonly Label TitleLabel = new();
-    internal readonly RoundedWhitePanel WhitePanel = new();
+    internal readonly WhiteRowsPanel WhitePanel = new();
     internal readonly NumericUpDown RescanBox = new();
     internal readonly CheckBox TriggerBox = new FluentCheckBox();
     internal readonly TextBox ExtensionBox = new();
@@ -666,18 +666,18 @@ internal class MagicParametersPopup : Control
 }
 
 /// <summary>
-/// The white panel inside the popup: white with rounded corners on the popup's grey, thin grey lines between the rows.
-/// Scrolls (AutoScroll) when the window is too low for all rows.
+/// The white panel inside the popup, with thin grey lines between the rows. Scrolls (AutoScroll) when the window is too
+/// low for all rows. Square corners since 2.1.2 (Daan, the same as DssLabelTemplate 2.1.0): with rounded corners the
+/// square scroll bar at its right edge looked wrong.
 /// </summary>
-internal class RoundedWhitePanel : Panel
+internal class WhiteRowsPanel : Panel
 {
-    private const int Radius = 12;      // at 100%
     private const int LineMargin = 20;  // the lines between the rows stop this far from the edges, at 100%
 
     /// <summary>Where the lines between the rows are, in the panel's content (before scrolling), in pixels.</summary>
     internal List<int> Lines = new();
 
-    public RoundedWhitePanel()
+    public WhiteRowsPanel()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = Theme.White; // the labels and check box on it take this as their background
@@ -686,16 +686,7 @@ internal class RoundedWhitePanel : Panel
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        g.Clear(Parent?.BackColor ?? Theme.WorkArea);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-
-        using (GraphicsPath shape = FluentDrawing.RoundedRectangle(new RectangleF(0, 0, ClientSize.Width, ClientSize.Height), LogicalToDeviceUnits(Radius)))
-        using (var white = new SolidBrush(Theme.White))
-        {
-            g.FillPath(white, shape);
-        }
-
-        g.SmoothingMode = SmoothingMode.None;
+        g.Clear(Theme.White);
         using var pen = new Pen(Theme.GridLine);
         int margin = LogicalToDeviceUnits(LineMargin);
         foreach (int line in Lines)

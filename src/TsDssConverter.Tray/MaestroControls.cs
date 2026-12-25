@@ -604,9 +604,11 @@ internal class HelpButton : Button
         }
         else
         {
-            using var sign = new Font(Font, FontStyle.Bold);
-            TextRenderer.DrawText(g, "?", sign, Rectangle.Round(round), Theme.TopBar,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+            // The "?" as a shape, centred on its OWN outline (2.1.2, Daan: as text it sat a little off the middle, because
+            // a text line has room above and below the sign that is not the same).
+            using GraphicsPath sign = QuestionMark(round);
+            using var brush = new SolidBrush(Theme.TopBar);
+            g.FillPath(brush, sign);
         }
 
         if (Focused && ShowFocusCues)
@@ -614,6 +616,27 @@ internal class HelpButton : Button
             using var ring = new Pen(Theme.ButtonNavy, 1.5f) { DashStyle = DashStyle.Dot };
             g.DrawEllipse(ring, RectangleF.Inflate(round, LogicalToDeviceUnits(2), LogicalToDeviceUnits(2)));
         }
+    }
+
+    /// <summary>The share of the disc's height that the "?" takes.</summary>
+    internal const float QuestionMarkShare = 0.5f;
+
+    /// <summary>
+    /// The "?" (bold, the window's font) as a shape, scaled to <see cref="QuestionMarkShare"/> of the disc's height and with
+    /// the middle of its outline exactly on the middle of the disc.
+    /// </summary>
+    internal GraphicsPath QuestionMark(RectangleF disc)
+    {
+        var path = new GraphicsPath();
+        path.AddString("?", Font.FontFamily, (int)FontStyle.Bold, 100, PointF.Empty, StringFormat.GenericTypographic);
+        RectangleF outline = path.GetBounds();
+        float scale = disc.Height * QuestionMarkShare / outline.Height;
+        using var move = new Matrix();
+        move.Translate(disc.X + disc.Width / 2f, disc.Y + disc.Height / 2f);
+        move.Scale(scale, scale);
+        move.Translate(-(outline.X + outline.Width / 2f), -(outline.Y + outline.Height / 2f));
+        path.Transform(move);
+        return path;
     }
 }
 

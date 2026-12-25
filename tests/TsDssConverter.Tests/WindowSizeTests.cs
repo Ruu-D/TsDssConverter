@@ -739,7 +739,7 @@ public class WindowSizeTests
             Assert.InRange(popup.Left - (overlay.Width - popup.Right), -1, 1);
 
             // The rows: one under the other, the text left of the field, everything inside the white panel.
-            RoundedWhitePanel panel = popup.WhitePanel;
+            WhiteRowsPanel panel = popup.WhitePanel;
             int previousBottom = 0;
             foreach (ParameterRow row in popup.Rows)
             {

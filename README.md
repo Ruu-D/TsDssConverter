@@ -6,7 +6,8 @@ TsDssConverter is a small Windows tray application. It watches the folder where 
 every finished job, without any manual work, into a batch job for the Duivestein automatic warehouse.
 Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (view, edit and reprint the labels).
 
-> **Status:** version **2.1.1** (2026-12-25): safety fixes (a job already sent to the warehouse is never overwritten, CNC
+> **Status:** version **2.1.2** (2026-12-25): two small visual fixes (the "?" centred, a square white panel in the
+> *Magic parameters*); 2.1.1: safety fixes (a job already sent to the warehouse is never overwritten, CNC
 > programs are only taken from the project's own folder, unexpected errors are logged); since 2.1.0 a *Magic parameter* can
 > refuse jobs whose paths contain a space; since
 > 2.0.1 the advanced settings can be changed in the window, in the *Magic parameters* (see below); since 2.0.0 the window and the icons have the "Maestro" look of the machine software, like
@@ -122,7 +123,7 @@ The TopSolid column names and the extra label columns are set with the *Config* 
 ## Technology
 
 C# on .NET 10 with Windows Forms; [ClosedXML](https://github.com/ClosedXML/ClosedXML) reads the XLSX files (no Excel needed).
-492 automated tests (xUnit) cover the conversion, every error and warning, the window at several screen scalings and all three
+507 automated tests (xUnit) cover the conversion, every error and warning, the window at several screen scalings and all three
 languages; the sample converts byte for byte to the expected files.
 
 ## Credits

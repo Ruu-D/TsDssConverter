@@ -3,6 +3,18 @@
 The history of TsDssConverter, newest first. `CLAUDE.md` describes the current state; this file says how it got there.
 The version number is `<Version>` in `src/TsDssConverter.Tray/TsDssConverter.Tray.csproj`.
 
+## 2.1.2 — 2026-12-25 — two small visual fixes (release)
+
+- Delivery file: `dist\v2.1.2\TsDssConverter.exe`, 54,599,726 bytes, file version 2.1.2.0, SHA-256
+  `604a7e0caa8ce7805e74d3891cf70f94ba6b6ab133c0463fc2054a73c795ef23`. Built by `publish.cmd` after all 507 tests passed.
+- On Daan's request (his screenshot):
+  - **The "?" sits in the middle of its disc.** It was placed by the font's letter box, which has more room above the
+    sign than below it, so it sat a little low. `HelpButton.QuestionMark` now makes the sign a shape (`GraphicsPath`),
+    half the disc high, and centres its OWN outline on the disc. A test checks the middle at three disc sizes.
+  - **The white panel of the Magic parameters has square corners** (as in DssLabelTemplate 2.1.0: the scroll bar looked
+    ugly in a rounded panel). `RoundedWhitePanel` is now `WhiteRowsPanel`.
+- Rendered with the render program at a real 150% and 175%; 125% not seen. No other change.
+
 ## 2.1.1 — 2026-12-25 — safety fixes from the code review (release)
 
 - Delivery file: `dist\v2.1.1\TsDssConverter.exe`, 54,599,537 bytes, file version 2.1.1.0, SHA-256
