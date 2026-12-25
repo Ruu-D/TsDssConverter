@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 
 namespace TsDssConverter.Core;
@@ -112,7 +112,7 @@ public static class SettingsStore
 
     /// <summary>
     /// Saves ONE change at once, without the Save button (2.0.0: folding the folders panel, choosing another language;
-    /// 2.0.1: the five values of the "Magic parameters" popup):
+    /// 2.0.1: the values of the "Magic parameters" popup):
     /// like <see cref="SaveWindowSettings"/> the file is read again first, so everything else in it stays exactly as it
     /// is (also values typed in the window but not saved yet are NOT written). A file with a mistake is never overwritten:
     /// then an IOException is thrown with a message for the user.

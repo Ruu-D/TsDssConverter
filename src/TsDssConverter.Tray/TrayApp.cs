@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using TsDssConverter.Core;
 
 namespace TsDssConverter.Tray;
@@ -416,7 +416,7 @@ internal class TrayApp : ApplicationContext
     }
 
     /// <summary>
-    /// Save in the Magic parameters popup: only its five values are changed in settings.json (the file is read again first,
+    /// Save in the Magic parameters popup: only its values are changed in settings.json (the file is read again first,
     /// so everything else in it stays exactly as it is, also what was typed in the window but not saved), and they are
     /// used at once (a new scan interval, CNC extension, ...). Throws IOException if settings.json cannot be written or has
     /// a mistake (it is then not overwritten).

@@ -35,6 +35,12 @@ public class AppSettings
     public int RescanSeconds { get; set; } = 30;
     public bool RequireTriggerFile { get; set; } = true;
 
+    /// <summary>
+    /// True: a path in the batch XML (label files, CNC programs) or the XML itself may not contain a space; such a job is
+    /// refused (2.1.0, Daan). Off by default: spaces were always accepted.
+    /// </summary>
+    public bool DoNotAllowSpaces { get; set; } = false;
+
     /// <summary>The allowed range of <see cref="RescanSeconds"/> (the popup's number box uses it too).</summary>
     public const int MinRescanSeconds = 5;
     public const int MaxRescanSeconds = 3600;
@@ -65,7 +71,7 @@ public class AppSettings
 
     /// <summary>
     /// Takes the advanced settings (the second block above) from <paramref name="popup"/>; the window's settings stay as
-    /// they are. Used when the "Magic parameters" popup is saved: it changes only its own five values in settings.json.
+    /// they are. Used when the "Magic parameters" popup is saved: it changes only its own values in settings.json.
     /// A test checks that this copies exactly the advanced settings.
     /// </summary>
     public void CopyAdvancedSettingsFrom(AppSettings popup)
@@ -75,6 +81,7 @@ public class AppSettings
         CsvEncoding = popup.CsvEncoding;
         RescanSeconds = popup.RescanSeconds;
         RequireTriggerFile = popup.RequireTriggerFile;
+        DoNotAllowSpaces = popup.DoNotAllowSpaces;
     }
 
     /// <summary>The part of the settings that the conversion itself needs.</summary>
@@ -89,6 +96,7 @@ public class AppSettings
             CncExtension = CncExtension,
             CncPathPrefixInXml = CncPathPrefixInXml,
             CsvEncoding = CsvEncoding,
+            DoNotAllowSpaces = DoNotAllowSpaces,
         };
     }
 

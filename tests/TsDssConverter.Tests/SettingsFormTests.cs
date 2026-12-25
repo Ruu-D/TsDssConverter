@@ -85,7 +85,7 @@ public class SettingsFormTests
     // The settings that are only in settings.json: the Magic parameters popup must have a row for every one of them (the
     // same list as SettingsTests.AdvancedSettings, which checks that it is complete).
     private static readonly string[] AdvancedSettings =
-        { "RescanSeconds", "RequireTriggerFile", "CncExtension", "CncPathPrefixInXml", "CsvEncoding" };
+        { "RescanSeconds", "RequireTriggerFile", "DoNotAllowSpaces", "CncExtension", "CncPathPrefixInXml", "CsvEncoding" };
 
     [Fact]
     public void TheCog_OpensTheMagicParameters_WithARowForEveryAdvancedSettingAndNothingElse()
@@ -100,6 +100,7 @@ public class SettingsFormTests
                 CncExtension = ".pgmx",
                 CncPathPrefixInXml = @"\\server\share\",
                 CsvEncoding = "windows-1252",
+                DoNotAllowSpaces = true,
             };
             var form = window.Form;
             form.Show();
@@ -120,6 +121,7 @@ public class SettingsFormTests
             Assert.Equal(".pgmx", popup.ExtensionBox.Text);
             Assert.Equal(@"\\server\share\", popup.PrefixBox.Text);
             Assert.Equal("windows-1252", ((MagicParametersPopup.EncodingItem)popup.EncodingBox.SelectedItem!).Code);
+            Assert.True(popup.NoSpacesBox.Checked);
             Assert.EndsWith("settings.json", popup.SettingsPathLabel.Text);
         });
     }
@@ -176,6 +178,7 @@ public class SettingsFormTests
             popup.ExtensionBox.Text = " pgmx ";            // without its dot: it gets one
             popup.PrefixBox.Text = @" \\server\export\ ";
             popup.EncodingBox.SelectedIndex = 1;           // windows-1252
+            popup.NoSpacesBox.Checked = true;
             popup.SavePill.PerformClick();
 
             AppSettings saved = Assert.Single(window.AdvancedSaves);
@@ -184,6 +187,7 @@ public class SettingsFormTests
             Assert.Equal(".pgmx", saved.CncExtension);
             Assert.Equal(@"\\server\export\", saved.CncPathPrefixInXml);
             Assert.Equal("windows-1252", saved.CsvEncoding);
+            Assert.True(saved.DoNotAllowSpaces);
             Assert.Null(form.MagicParameters);
         });
     }
@@ -385,7 +389,7 @@ public class SettingsFormTests
         RunOnStaThread(() =>
         {
             using var window = new TestWindow();
-            window.Current = new AppSettings { CncExtension = ".pgmx", RescanSeconds = 60, RequireTriggerFile = false, CncPathPrefixInXml = @"\\server\share" };
+            window.Current = new AppSettings { CncExtension = ".pgmx", RescanSeconds = 60, RequireTriggerFile = false, CncPathPrefixInXml = @"\\server\share", DoNotAllowSpaces = true };
             window.Form.Show(); // a button can only be clicked while its window is shown
 
             window.Form.ExportFolderBox.Text = @"E:\Export";
@@ -411,6 +415,7 @@ public class SettingsFormTests
             Assert.Equal(60, saved.RescanSeconds);
             Assert.False(saved.RequireTriggerFile);
             Assert.Equal(@"\\server\share", saved.CncPathPrefixInXml);
+            Assert.True(saved.DoNotAllowSpaces);
             Assert.True(window.Startup.IsEnabled());
         });
     }

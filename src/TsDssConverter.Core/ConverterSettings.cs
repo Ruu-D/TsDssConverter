@@ -34,6 +34,12 @@ public class ConverterSettings
     public string CsvEncoding { get; set; } = "utf-8";
 
     /// <summary>
+    /// True: every path written in the batch XML (LabelFilename, CNCFilename) and the path of the XML itself must be
+    /// without spaces; otherwise the job is refused before anything is written (2.1.0, Daan).
+    /// </summary>
+    public bool DoNotAllowSpaces { get; set; } = false;
+
+    /// <summary>
     /// Gives the .NET encoding for <see cref="CsvEncoding"/>.
     /// UTF-8 is written WITHOUT a byte order mark: the Duivestein example files have none.
     /// </summary>

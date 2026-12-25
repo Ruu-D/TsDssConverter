@@ -1,4 +1,4 @@
-using TsDssConverter.Core;
+﻿using TsDssConverter.Core;
 
 // Core also has a class Label (a part on a sheet). In this file "Label" always means the text control.
 using Label = System.Windows.Forms.Label;
@@ -182,7 +182,7 @@ internal class SettingsForm : Form
     /// <param name="getState">What the tray icon shows now (OK, busy, error, paused): the Status tile shows the same.</param>
     /// <param name="saveFolded">Saves at once that the folders panel was folded (true) or opened (false).</param>
     /// <param name="changeLanguage">The user chose another language ("nl", "fr", "en"): the tray saves it and switches at once.</param>
-    /// <param name="saveAdvanced">Saves the values of the Magic parameters popup (only those five in settings.json). May
+    /// <param name="saveAdvanced">Saves the values of the Magic parameters popup (only those in settings.json). May
     /// throw IOException / UnauthorizedAccessException.</param>
     public SettingsForm(
         Func<AppSettings> getSettings, Action<AppSettings> save, Action windowOpened,
@@ -958,7 +958,7 @@ internal class SettingsForm : Form
     }
 
     /// <summary>
-    /// Save in the popup: the tray writes the five values to settings.json (the rest of the file stays as it is). False
+    /// Save in the popup: the tray writes its values to settings.json (the rest of the file stays as it is). False
     /// when that failed: the user is told and the popup stays open.
     /// </summary>
     private bool SaveMagicParameters(AppSettings values)

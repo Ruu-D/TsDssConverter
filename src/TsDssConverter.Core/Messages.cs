@@ -330,6 +330,18 @@ public static class Messages
         $"Le programme CNC a été écrasé par un export plus récent (plus récent que le fichier TR) : {path}. Exportez ce job à nouveau depuis TopSolid.",
         $"CNC program was overwritten by a later export (newer than the TR file): {path}. Export this job again from TopSolid.");
 
+    // ---- The setting DoNotAllowSpaces (2.1.0): an error, the job goes to the error folder ----
+    public static string PathContainsSpace(string path) => T(
+        $"Pad bevat een spatie: '{path}'",
+        $"Le chemin contient un espace : '{path}'",
+        $"Path contains a space: '{path}'");
+
+    /// <summary>Added once after the paths with a space.</summary>
+    public static string PathContainsSpaceTip => T(
+        "Spaties in paden zijn niet toegestaan (Magic parameters, DoNotAllowSpaces). Verwijder de spatie uit de project- of plaatnaam in TopSolid, of uit de map in de instellingen, en probeer opnieuw (Herstart mislukte).",
+        "Les espaces dans les chemins ne sont pas autorisés (Magic parameters, DoNotAllowSpaces). Supprimez l'espace du nom du projet ou du panneau dans TopSolid, ou du dossier dans les paramètres, puis réessayez (Réessayez échoué).",
+        "Spaces in paths are not allowed (Magic parameters, DoNotAllowSpaces). Remove the space from the project or sheet name in TopSolid, or from the folder in the settings, and try again (Retry failed).");
+
     public static string DuplicatePartId(string id, IEnumerable<string> sheetNames)
     {
         string sheets = string.Join(", ", sheetNames);

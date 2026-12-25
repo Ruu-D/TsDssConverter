@@ -20,6 +20,7 @@ public class SettingsTests
         Assert.Equal("utf-8", settings.CsvEncoding);
         Assert.Equal(30, settings.RescanSeconds);
         Assert.True(settings.RequireTriggerFile);
+        Assert.False(settings.DoNotAllowSpaces); // spaces were always accepted
     }
 
     [Fact]
@@ -52,6 +53,7 @@ public class SettingsTests
             CsvEncoding = "windows-1252",
             RescanSeconds = 60,
             RequireTriggerFile = false,
+            DoNotAllowSpaces = true,
         };
 
         SettingsStore.Save(path, settings);
@@ -70,6 +72,7 @@ public class SettingsTests
         Assert.Equal("windows-1252", result.Settings.CsvEncoding);
         Assert.Equal(60, result.Settings.RescanSeconds);
         Assert.False(result.Settings.RequireTriggerFile);
+        Assert.True(result.Settings.DoNotAllowSpaces);
         Assert.False(File.Exists(path + ".tmp")); // no leftover temporary file
     }
 
@@ -82,7 +85,7 @@ public class SettingsTests
         SettingsStore.Save(path, new AppSettings());
         string json = File.ReadAllText(path);
 
-        foreach (string name in new[] { "CncExtension", "CncPathPrefixInXml", "CsvEncoding", "RescanSeconds", "RequireTriggerFile" })
+        foreach (string name in new[] { "CncExtension", "CncPathPrefixInXml", "CsvEncoding", "RescanSeconds", "RequireTriggerFile", "DoNotAllowSpaces" })
         {
             Assert.Contains("\"" + name + "\"", json);
         }
@@ -177,6 +180,7 @@ public class SettingsTests
             CncExtension = ".pgmx",
             CncPathPrefixInXml = @"\\server\share",
             CsvEncoding = "windows-1252",
+            DoNotAllowSpaces = true,
         };
 
         var converterSettings = settings.ToConverterSettings();
@@ -188,6 +192,7 @@ public class SettingsTests
         Assert.Equal(".pgmx", converterSettings.CncExtension);
         Assert.Equal(@"\\server\share", converterSettings.CncPathPrefixInXml);
         Assert.Equal("windows-1252", converterSettings.CsvEncoding);
+        Assert.True(converterSettings.DoNotAllowSpaces);
     }
 
     // ---------------------------------------------------------------- settings.json edited by hand while the program runs
@@ -197,7 +202,7 @@ public class SettingsTests
         { "TopSolidExportPath", "BatchFolder", "LabelFolder", "FlipX", "FlipY", "PlanRotated", "Language", "FoldersFolded" };
 
     private static readonly string[] AdvancedSettings =
-        { "CncExtension", "CncPathPrefixInXml", "CsvEncoding", "RescanSeconds", "RequireTriggerFile" };
+        { "CncExtension", "CncPathPrefixInXml", "CsvEncoding", "RescanSeconds", "RequireTriggerFile", "DoNotAllowSpaces" };
 
     [Fact]
     public void EverySetting_IsEitherShownInTheWindowOrAdvanced()
@@ -219,7 +224,7 @@ public class SettingsTests
             TopSolidExportPath = @"E:\Export\", BatchFolder = @"E:\Batch", LabelFolder = @"E:\Label",
             FlipX = true, FlipY = true, PlanRotated = true, Language = "fr", FoldersFolded = true,
             CncExtension = ".pgmx", CncPathPrefixInXml = @"\\server\", CsvEncoding = "windows-1252",
-            RescanSeconds = 99, RequireTriggerFile = false,
+            RescanSeconds = 99, RequireTriggerFile = false, DoNotAllowSpaces = true,
         };
         var defaults = new AppSettings();
 
@@ -256,6 +261,7 @@ public class SettingsTests
         fromPopup.CncExtension = ".pgmx";
         fromPopup.CncPathPrefixInXml = @"\\server\export\";
         fromPopup.CsvEncoding = "windows-1252";
+        fromPopup.DoNotAllowSpaces = true;
         SettingsLoadResult saved = SettingsStore.SaveChange(path, inUse, settings => settings.CopyAdvancedSettingsFrom(fromPopup));
 
         AppSettings read = SettingsStore.Load(path).Settings;
@@ -266,6 +272,7 @@ public class SettingsTests
         Assert.Equal(".pgmx", read.CncExtension);
         Assert.Equal(@"\\server\export\", read.CncPathPrefixInXml);
         Assert.Equal("windows-1252", read.CsvEncoding);
+        Assert.True(read.DoNotAllowSpaces);
         Assert.Equal(300, saved.Settings.RescanSeconds); // what the tray puts in use
     }
 

@@ -3,6 +3,24 @@
 The history of TsDssConverter, newest first. `CLAUDE.md` describes the current state; this file says how it got there.
 The version number is `<Version>` in `src/TsDssConverter.Tray/TsDssConverter.Tray.csproj`.
 
+## 2.1.0 — 2026-12-25 — no spaces in paths (release)
+
+- Delivery file: `dist\v2.1.0\TsDssConverter.exe`, 54,599,252 bytes, file version 2.1.0.0, SHA-256
+  `6509f07e68263e97a6267b21ec21ea1ba15410c925c6107ff9c24988f7b0d8d1`. Built by `publish.cmd` after all 511 tests passed.
+  The published exe converted the sample by itself on a scratch data folder with `DoNotAllowSpaces` on (paths without
+  spaces); a preview build with a label folder named `label folder` sent it to `_Fout` with the three label paths named.
+- Daan asked for it (first in a chat on his MacBook that never reached the repo, rebuilt here): a new advanced setting
+  **`DoNotAllowSpaces`** (default `false`, so nothing changes until it is ticked) in the *Magic parameters*, right under
+  *Wachten op het trigger-bestand* (Daan) and the same kind of check box ("Geen spaties in paden"). Only spaces are
+  checked: `#` and `$` stay allowed (TopSolid uses them, Daan). A 2.0.2-alpha preview (never published) had the row at
+  the bottom.
+- When it is on, `Converter.CheckNoSpaces` looks at every path that goes into the batch XML (each `LabelFilename` and
+  `CNCFilename`) and at the path of the XML itself, after the batch is built and BEFORE anything is moved or written. A
+  space (also an invisible non-breaking one) from a folder setting, the project name or a sheet name is an ERROR: all such
+  paths are listed (`Messages.PathContainsSpace`), then one tip (`Messages.PathContainsSpaceTip`); the job goes to
+  `_Fout` with `fout.txt`, the CNC programs stay where they are, *Herstart mislukte* retries it after the fix.
+- 511 tests (4 new conversion tests; the settings and popup tests know the new setting).
+
 ## 2.0.1 — 2026-11-22 — the Magic parameters (release)
 
 - Delivery file: `dist\v2.0.1\TsDssConverter.exe`, 54,597,857 bytes, file version 2.0.1.0, SHA-256

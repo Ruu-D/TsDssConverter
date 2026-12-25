@@ -75,12 +75,42 @@ public class Converter
         };
         result.XmlPath = xmlFile.Path;
 
+        if (settings.DoNotAllowSpaces)
+        {
+            CheckNoSpaces(batch, result.LabelPaths, xmlFile.Path);
+        }
+
         // Order: everything is checked first (nothing is changed), then the CNC programs are moved into the folder of
         // this project (the XML points there), then the label CSVs and the XML LAST.
         OutputWriter.CheckTargets(batchFolder, labelFolder, xmlFile.Path, batchName);
         result.Warnings.AddRange(CncMover.MoveToProjectFolder(batch, settings, exportFinishedAt));
         OutputWriter.Write(batchFolder, labelFolder, labelFiles, xmlFile, batchName);
         return result;
+    }
+
+    /// <summary>
+    /// The setting DoNotAllowSpaces: every path written in the batch XML (the label files, the CNC programs) and the XML
+    /// itself must be without spaces. A space can come from a folder in the settings, the project name or a sheet name.
+    /// Every such path is listed (each once), then one hint; nothing has been changed yet, so the job goes to the error
+    /// folder like any other problem with the files. char.IsWhiteSpace also finds the invisible non-breaking space.
+    /// </summary>
+    private static void CheckNoSpaces(Batch batch, IEnumerable<string> labelPaths, string xmlPath)
+    {
+        var paths = new List<string> { xmlPath };
+        paths.AddRange(labelPaths);
+        paths.AddRange(batch.Plans.SelectMany(plan => plan.Sheets).Select(sheet => sheet.CncPath));
+
+        var problems = paths
+            .Where(path => path.Any(char.IsWhiteSpace))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(Messages.PathContainsSpace)
+            .ToList();
+
+        if (problems.Count > 0)
+        {
+            problems.Add(Messages.PathContainsSpaceTip);
+            throw new ConversionException(problems);
+        }
     }
 
     /// <summary>Runs a read action. A problem is added to the list and null is returned instead of stopping.</summary>

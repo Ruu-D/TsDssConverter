@@ -6,8 +6,8 @@ TsDssConverter is a small Windows tray application. It watches the folder where 
 every finished job, without any manual work, into a batch job for the Duivestein automatic warehouse.
 Sister tool: **[DssLabelTemplate](https://github.com/Ruu-D/DssLabelTemplate)** (view, edit and reprint the labels).
 
-> **Status:** version **2.0.1** (2026-11-22): the advanced settings can now be changed in the window, in the *Magic
-> parameters* (see below); since 2.0.0 the window and the icons have the "Maestro" look of the machine software, like
+> **Status:** version **2.1.0** (2026-12-25): a new *Magic parameter* can refuse jobs whose paths contain a space; since
+> 2.0.1 the advanced settings can be changed in the window, in the *Magic parameters* (see below); since 2.0.0 the window and the icons have the "Maestro" look of the machine software, like
 > DssLabelTemplate 2.0.0. In use at the customer since version 1.1.0 (2026-10-24); the real-world conversion
 > tests conclude that the application is fully working. Full history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -88,6 +88,7 @@ A wrong job means a wrong board or a wrong program on the machine, so the tool r
 | 1.1.3 | 2026-11-08 | `settings.json` can be edited while the program runs (see below); banner in the style of DssLabelTemplate |
 | 2.0.0 | 2026-11-22 | Settings window and icons in the "Maestro" look of the machine software (the same as DssLabelTemplate 2.0.0): the status of the program with a countdown to the next scan, scan / pause / retry / material-list buttons, a folders panel that folds up, and a language switch that works at once |
 | 2.0.1 | 2026-11-22 | *Magic parameters*: the advanced settings in a popup behind a cog, so nobody has to edit `settings.json` |
+| 2.1.0 | 2026-12-25 | New *Magic parameter* `DoNotAllowSpaces`: refuse a job when a path for the warehouse contains a space |
 
 ## Advanced settings (*Magic parameters*)
 
@@ -103,6 +104,7 @@ these values in the file. A change is used at once, without a restart.
 | `CsvEncoding` | `utf-8` | Encoding of the label CSV files |
 | `RescanSeconds` | `30` | How often the export folder is scanned besides the file events (5 – 3600) |
 | `RequireTriggerFile` | `true` | Wait for the `-TR` file before converting |
+| `DoNotAllowSpaces` | `false` | Refuse a job (to the error folder) when a path in the batch XML or the XML itself contains a space |
 
 The TopSolid column names and the extra label columns are set with the *Config* buttons, the materials with
 *Material list* (the round button at the right of the blue bar).

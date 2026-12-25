@@ -146,6 +146,95 @@ public class ValidationTests
         Assert.DoesNotContain(result.Warnings, w => w.Contains("Melamine_18"));
     }
 
+    // ---------------------------------------------------------------- DoNotAllowSpaces (2.1.0)
+
+    private static ConverterSettings NoSpacesSettings(string exportFolder)
+    {
+        return new ConverterSettings { TopSolidExportPath = exportFolder, DoNotAllowSpaces = true };
+    }
+
+    [Fact]
+    public void SpacesInPaths_AreAllowed_WhenTheSettingIsOff()
+    {
+        using var folder = new TempFolder();
+        string outFolder = folder.File("out folder");
+        Directory.CreateDirectory(outFolder);
+
+        new Converter().Convert(TestPaths.InfoFile, TestPaths.PositionFile, TestPaths.MaterialsFile,
+            outFolder, outFolder, TestPaths.SafeSettings(), TestPaths.GoldenPlanDate);
+
+        Assert.True(File.Exists(System.IO.Path.Combine(outFolder, "DAAN_ROGIERS-P2026.09.xml")));
+    }
+
+    [Fact]
+    public void DoNotAllowSpaces_ALabelOrBatchFolderWithASpace_IsAnError_NamingEveryPath_AndNothingIsWritten()
+    {
+        using var folder = new TempFolder();
+        string batchFolder = folder.File("batch folder");
+        string labelFolder = folder.File("label folder");
+        Directory.CreateDirectory(batchFolder);
+        Directory.CreateDirectory(labelFolder);
+
+        var error = Assert.Throws<ConversionException>(() => new Converter().Convert(
+            TestPaths.InfoFile, TestPaths.PositionFile, TestPaths.MaterialsFile,
+            batchFolder, labelFolder, NoSpacesSettings(TestPaths.NoExportFolder), TestPaths.GoldenPlanDate));
+
+        Assert.False(error.IsTemporary); // a problem of this job: it goes to the error folder
+        Assert.Contains(error.Problems, p => p.Contains("Pad bevat een spatie") && p.Contains(System.IO.Path.Combine(batchFolder, "DAAN_ROGIERS-P2026.09.xml")));
+        foreach (string number in new[] { "001", "002", "003" })
+        {
+            Assert.Contains(error.Problems, p => p.Contains(System.IO.Path.Combine(labelFolder, $"DAAN_ROGIERS-P2026.09_{number}.csv")));
+        }
+
+        Assert.Contains("DoNotAllowSpaces", error.Problems[^1]); // one tip, at the end
+        Assert.Single(error.Problems, p => p.Contains("DoNotAllowSpaces"));
+        Assert.Empty(Directory.GetFiles(batchFolder));
+        Assert.Empty(Directory.GetFiles(labelFolder));
+    }
+
+    [Fact]
+    public void DoNotAllowSpaces_AnExportFolderWithASpace_RefusesTheCncPaths_AndMovesNoProgram()
+    {
+        using var folder = new TempFolder();
+        string exportFolder = folder.File("Top Solid");
+        Directory.CreateDirectory(exportFolder);
+        string program = System.IO.Path.Combine(exportFolder, "Melamine_18#01.xcs"); // the old place, directly in the export folder
+        File.WriteAllText(program, "fake cnc program");
+        string outFolder = NewOutFolder(folder);
+
+        var error = Assert.Throws<ConversionException>(() => new Converter().Convert(
+            TestPaths.InfoFile, TestPaths.PositionFile, TestPaths.MaterialsFile,
+            outFolder, outFolder, NoSpacesSettings(exportFolder), TestPaths.GoldenPlanDate));
+
+        // The three programs, each in the CNC folder of the project, where the XML would point.
+        string cncFolder = System.IO.Path.Combine(exportFolder, CncPathBuilder.FolderName, "DAAN_ROGIERS-P2026.09");
+        foreach (string sheet in new[] { "Melamine_18#01", "Melamine_18#02", "Melamine_08#01" })
+        {
+            Assert.Contains(error.Problems, p => p.Contains(System.IO.Path.Combine(cncFolder, sheet + ".xcs")));
+        }
+
+        Assert.True(File.Exists(program));               // not moved
+        Assert.False(Directory.Exists(cncFolder));
+        Assert.Empty(Directory.GetFiles(outFolder));
+    }
+
+    [Fact]
+    public void DoNotAllowSpaces_PathsWithoutSpaces_ConvertAsUsual()
+    {
+        using var folder = new TempFolder();
+        if (folder.Path.Any(char.IsWhiteSpace))
+        {
+            return; // this PC's temp folder itself has a space: nothing to prove here
+        }
+
+        string outFolder = NewOutFolder(folder);
+
+        new Converter().Convert(TestPaths.InfoFile, TestPaths.PositionFile, TestPaths.MaterialsFile,
+            outFolder, outFolder, NoSpacesSettings(TestPaths.NoExportFolder), TestPaths.GoldenPlanDate);
+
+        Assert.True(File.Exists(System.IO.Path.Combine(outFolder, "DAAN_ROGIERS-P2026.09.xml")));
+    }
+
     // ---------------------------------------------------------------- errors: all inputs at once
 
     [Fact]

@@ -263,6 +263,14 @@ internal static class Strings
         "Comment Duivestein lit les fichiers d'étiquettes. utf-8 est testé et fonctionne.",
         "How Duivestein reads the label files. utf-8 is tested and works.");
 
+    public static string NoSpacesCaption => T(
+        "Geen spaties in paden", "Pas d'espaces dans les chemins", "No spaces in paths");
+
+    public static string NoSpacesHint => T(
+        "Aan: een job wordt geweigerd (naar _Fout) als een pad in de batch-XML (labelbestanden, CNC-programma's) of de XML zelf een spatie bevat.",
+        "Activé : un job est refusé (vers _Erreur) si un chemin dans le XML (fichiers d'étiquettes, programmes CNC) ou le XML lui-même contient un espace.",
+        "On: a job is refused (to _Error) when a path in the batch XML (label files, CNC programs) or the XML itself contains a space.");
+
     public static string EncodingUtf8 => T("utf-8 (zonder BOM)", "utf-8 (sans BOM)", "utf-8 (without BOM)");
     public const string EncodingAnsi = "windows-1252 (ANSI)"; // the same in every language
 

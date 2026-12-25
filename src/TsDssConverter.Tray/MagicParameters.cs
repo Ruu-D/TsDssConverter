@@ -248,6 +248,7 @@ internal class MagicParametersPopup : Control
     internal readonly TextBox ExtensionBox = new();
     internal readonly TextBox PrefixBox = new();
     internal readonly ComboBox EncodingBox = new();
+    internal readonly CheckBox NoSpacesBox = new FluentCheckBox();
     internal readonly Label SavedInLabel = new();
     internal readonly Label SettingsPathLabel = new();
     internal readonly PillButton SavePill = new() { ShowCheck = true };
@@ -329,7 +330,7 @@ internal class MagicParametersPopup : Control
         SavePill.TabIndex = tab;
     }
 
-    /// <summary>The five rows, in the order of the mockup, filled with the values in use.</summary>
+    /// <summary>The rows, in the order of the mockup (DoNotAllowSpaces, 2.1.0, after the trigger file), filled with the values in use.</summary>
     private void BuildRows(AppSettings inUse)
     {
         RescanBox.Minimum = AppSettings.MinRescanSeconds;
@@ -346,6 +347,14 @@ internal class MagicParametersPopup : Control
         ParameterRow trigger = AddRow(nameof(AppSettings.RequireTriggerFile), Strings.TriggerCaption, Strings.TriggerHint, TriggerBox, CheckSize);
         trigger.Caption.Cursor = Cursors.Hand;
         trigger.Caption.Click += (sender, e) => TriggerBox.Checked = !TriggerBox.Checked;
+
+        // 2.1.0: right under the trigger file (Daan), the same kind of check box.
+        NoSpacesBox.Checked = inUse.DoNotAllowSpaces;
+        NoSpacesBox.Text = "";
+        NoSpacesBox.AccessibleName = Strings.NoSpacesCaption;
+        ParameterRow noSpaces = AddRow(nameof(AppSettings.DoNotAllowSpaces), Strings.NoSpacesCaption, Strings.NoSpacesHint, NoSpacesBox, CheckSize);
+        noSpaces.Caption.Cursor = Cursors.Hand;
+        noSpaces.Caption.Click += (sender, e) => NoSpacesBox.Checked = !NoSpacesBox.Checked;
 
         ExtensionBox.Text = inUse.CncExtension;
         ExtensionBox.ForeColor = Theme.Text;
@@ -449,6 +458,7 @@ internal class MagicParametersPopup : Control
         values.CncExtension = extension.StartsWith('.') ? extension : "." + extension;
         values.CncPathPrefixInXml = PrefixBox.Text.Trim();
         values.CsvEncoding = ((EncodingItem)EncodingBox.SelectedItem!).Code;
+        values.DoNotAllowSpaces = NoSpacesBox.Checked;
         return values;
     }
 
